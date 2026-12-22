@@ -1,0 +1,43 @@
+target: price_usd
+columns:
+  city:
+    type: category
+    allowed: [Kyiv, Lviv]
+  district:
+    type: category
+    allowed: [Pechersk, Podil, Obolon, Darnytsia, Troieshchyna,
+              Halytskyi, Lychakivskyi, Shevchenkivskyi, Frankivskyi, Sykhivskyi]
+  area_m2:
+    type: float
+    min: 10
+    max: 300
+  rooms:
+    type: int
+    min: 1
+    max: 8
+  floor:
+    type: int
+    min: 1
+    max: 40
+  total_floors:
+    type: int
+    min: 1
+    max: 40
+  year_built:
+    type: int
+    min: 1900
+    max: 2026
+  distance_to_center_km:
+    type: float
+    min: 0
+    max: 50
+  condition:
+    type: category
+    allowed: [none, cosmetic, euro]
+  building_type:
+    type: category
+    allowed: [panel, brick, monolith]
+  price_usd:
+    type: int
+    min: 5000
+    max: 2000000

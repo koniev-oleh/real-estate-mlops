@@ -1,0 +1,7 @@
+{
+  "file": "data/raw/apartments.csv",
+  "rows": 3000,
+  "columns": 11,
+  "status": "passed",
+  "errors": []
+}

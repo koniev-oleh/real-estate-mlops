@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "file": "data/processed/apartments_v1.csv",
+  "source": "data/raw/apartments.csv",
+  "rows": 3000,
+  "columns": [
+    "city",
+    "district",
+    "area_m2",
+    "rooms",
+    "floor",
+    "total_floors",
+    "year_built",
+    "distance_to_center_km",
+    "condition",
+    "building_type",
+    "price_usd"
+  ],
+  "sha256": "dd2e4ef0fb158feba3291e01f3848f5868624995abd5fa0cb2cfc18bdab64d23",
+  "created_at": "2026-12-22T13:37:48+00:00"
+}
