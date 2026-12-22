@@ -1,0 +1,14 @@
+{
+  "run_name": "gb_300_lr005",
+  "model_type": "gradient_boosting",
+  "params": {
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "max_depth": 3
+  },
+  "rmse": 12696.751662297627,
+  "mae": 8821.855837257846,
+  "r2": 0.9478586302247218,
+  "mape": 0.08208019875874929,
+  "n_test": 600
+}

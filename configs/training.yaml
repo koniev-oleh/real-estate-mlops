@@ -20,6 +20,12 @@ models:
     learning_rate: 0.05
     max_depth: 3
 
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: real-estate-price-estimation
+  registered_model: RealEstatePriceRegressor
+  primary_metric: rmse        # менше - краще
+
 paths:
   model: models/latest_model.joblib
   baseline_model: models/baseline_model.joblib

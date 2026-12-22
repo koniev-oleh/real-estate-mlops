@@ -1,0 +1,12 @@
+{
+  "run_name": "gb_500_depth4",
+  "run_id": "ee505d4041b14b848a838041ff60b78c",
+  "model_type": "gradient_boosting",
+  "registered_model": "RealEstatePriceRegressor",
+  "model_version": 6,
+  "data_version": "v1",
+  "rmse": 12500.476266398278,
+  "mae": 8421.67913691429,
+  "r2": 0.9494582464924505,
+  "mape": 0.0778061562079879
+}

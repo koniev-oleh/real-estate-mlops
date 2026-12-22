@@ -1,0 +1,7 @@
+run_name,model_type,rmse,mae,r2,mape,train_seconds
+gb_500_depth4,gradient_boosting,12500.4763,8421.6791,0.9495,0.0778,1.945
+gb_300_lr005,gradient_boosting,12696.7517,8821.8558,0.9479,0.0821,0.979
+rf_300_depth20,random_forest,15229.5928,10872.8394,0.925,0.1042,0.716
+rf_200_depth12,random_forest,15263.4271,11038.1966,0.9246,0.107,0.548
+ridge_alpha10,ridge,16793.9771,12300.5974,0.9088,0.136,0.094
+ridge_baseline,ridge,16804.6141,12365.2278,0.9087,0.1394,0.1

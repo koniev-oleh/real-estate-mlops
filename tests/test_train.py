@@ -33,3 +33,15 @@ def test_smoke_training_gives_reasonable_r2(cfg, df, model_type):
     assert metrics["r2"] > 0.6
     assert metrics["rmse"] > 0
     assert pipe.predict(df[[*cfg["features"]["numeric"], *cfg["features"]["categorical"]]].head(3)).shape == (3,)
+
+
+def test_parse_params_types():
+    from src.train import parse_params
+    p = parse_params(["n_estimators=300", "learning_rate=0.05", "max_depth=None"])
+    assert p == {"n_estimators": 300, "learning_rate": 0.05, "max_depth": None}
+
+
+def test_parse_params_bad_format():
+    from src.train import parse_params
+    with pytest.raises(ValueError):
+        parse_params(["oops"])

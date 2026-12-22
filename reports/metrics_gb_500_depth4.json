@@ -1,0 +1,14 @@
+{
+  "run_name": "gb_500_depth4",
+  "model_type": "gradient_boosting",
+  "params": {
+    "n_estimators": 500,
+    "learning_rate": 0.05,
+    "max_depth": 4
+  },
+  "rmse": 12500.476266398278,
+  "mae": 8421.67913691429,
+  "r2": 0.9494582464924505,
+  "mape": 0.0778061562079879,
+  "n_test": 600
+}

@@ -1,0 +1,15 @@
+{
+  "run_name": "rf_300_depth20",
+  "model_type": "random_forest",
+  "params": {
+    "n_estimators": 300,
+    "max_depth": 20,
+    "n_jobs": -1,
+    "min_samples_leaf": 3
+  },
+  "rmse": 15229.592780598949,
+  "mae": 10872.83939092077,
+  "r2": 0.9249805686869674,
+  "mape": 0.10424348058413356,
+  "n_test": 600
+}
