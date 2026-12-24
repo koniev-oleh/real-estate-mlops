@@ -1,0 +1,24 @@
+{
+  "metrics_file": "reports/metrics.json",
+  "passed": true,
+  "checks": [
+    {
+      "metric": "r2",
+      "value": 0.9494582464924505,
+      "rule": ">= 0.93",
+      "ok": true
+    },
+    {
+      "metric": "mape",
+      "value": 0.0778061562079879,
+      "rule": "<= 0.1",
+      "ok": true
+    },
+    {
+      "metric": "rmse",
+      "value": 12500.476266398278,
+      "rule": "<= 15000",
+      "ok": true
+    }
+  ]
+}

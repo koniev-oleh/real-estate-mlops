@@ -1,0 +1,24 @@
+{
+  "metrics_file": "reports/baseline_metrics.json",
+  "passed": false,
+  "checks": [
+    {
+      "metric": "r2",
+      "value": 0.9086614160127079,
+      "rule": ">= 0.93",
+      "ok": false
+    },
+    {
+      "metric": "mape",
+      "value": 0.13937022276382677,
+      "rule": "<= 0.1",
+      "ok": false
+    },
+    {
+      "metric": "rmse",
+      "value": 16804.61412478958,
+      "rule": "<= 15000",
+      "ok": false
+    }
+  ]
+}

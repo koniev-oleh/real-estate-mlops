@@ -26,6 +26,12 @@ mlflow:
   registered_model: RealEstatePriceRegressor
   primary_metric: rmse        # менше - краще
 
+# Quality gate: модель потрапляє в promotion, лише якщо ВСІ умови виконані
+quality_gate:
+  r2_min: 0.93        # модель пояснює не менше 93% розкиду цін
+  mape_max: 0.10      # середня відносна похибка не більше 10%
+  rmse_max: 15000     # типова похибка не більше 15 000 USD
+
 paths:
   model: models/latest_model.joblib
   baseline_model: models/baseline_model.joblib

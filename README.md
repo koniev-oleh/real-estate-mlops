@@ -1,0 +1,81 @@
+# Real Estate Price Estimation: MLOps-система оцінки вартості нерухомості
+
+Курсова робота з дисципліни «Проєктування інформаційних ресурсів» (варіант 11, тип задачі: регресія).
+Система прогнозує ціну квартири (USD) за її характеристиками й охоплює життєвий цикл моделі:
+дані, валідація, навчання, відстеження експериментів, вибір моделі, quality gate, model card.
+
+## Структура репозиторію
+```
+configs/    data_schema.yaml (схема даних), training.yaml (параметри навчання, quality gate)
+data/       raw/ (згенеровані дані), processed/ (версії даних), README.md (опис датасету)
+src/        generate_data, data_validation, version_data, features, train, evaluate,
+            select_model, quality_gate, make_model_card
+tests/      тести валідації, навчання, quality gate
+reports/    метрики, experiments.csv, model_selection.md, model_card.md, quality_gate.json
+models/     latest_model.joblib (не зберігається в Git)
+```
+
+## Швидкий старт (Windows, PowerShell)
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+## 1. Дані
+```powershell
+python src/generate_data.py --scenario baseline --out data/raw/apartments.csv
+python src/data_validation.py --data data/raw/apartments.csv
+python src/version_data.py --src data/raw/apartments.csv --version v1
+```
+Опис датасету, target та сценарію drift: `data/README.md`. Схема: `configs/data_schema.yaml`.
+Звіт валідації: `reports/data_validation_report.json`.
+
+## 2. Навчання та експерименти (MLflow)
+Параметри за замовчуванням: `configs/training.yaml`. Кожен запуск логується в MLflow (`mlflow.db`, `mlruns/`)
+і реєструє модель `RealEstatePriceRegressor`.
+```powershell
+python -m src.train --model-type ridge --run-name ridge_baseline
+python -m src.train --model-type ridge --params alpha=10 --run-name ridge_alpha10
+python -m src.train --model-type random_forest --run-name rf_200_depth12
+python -m src.train --model-type random_forest --params n_estimators=300 max_depth=20 min_samples_leaf=3 --run-name rf_300_depth20
+python -m src.train --model-type gradient_boosting --run-name gb_300_lr005
+python -m src.train --model-type gradient_boosting --params n_estimators=500 learning_rate=0.05 max_depth=4 --run-name gb_500_depth4
+```
+Перегляд результатів (окремий термінал):
+```powershell
+python -m mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
+```
+Адреса: http://127.0.0.1:5000
+
+## 3. Вибір моделі
+```powershell
+python -m src.select_model
+```
+Обирає запуск з найменшим RMSE, ставить alias `champion` у Model Registry,
+зберігає `models/latest_model.joblib`, `reports/metrics.json`, `reports/experiments.csv`, `reports/model_selection.md`.
+
+## 4. Quality gate і model card
+```powershell
+python -m src.quality_gate                       # перевірка reports/metrics.json
+python -m src.quality_gate --metrics reports/baseline_metrics.json   # baseline не проходить gate
+python -m src.make_model_card                    # reports/model_card.md
+```
+Пороги gate (`configs/training.yaml`): R2 >= 0.93, MAPE <= 0.10, RMSE <= 15000 USD.
+Код виходу 1 означає, що модель не можна просувати далі.
+
+## 5. Тести
+```powershell
+python -m pytest -v
+```
+
+## Результати (дані v1, тестова вибірка 600 рядків)
+| Модель | RMSE, USD | MAE, USD | R2 | MAPE |
+|---|---:|---:|---:|---:|
+| ridge (baseline) | 16805 | 12365 | 0.9087 | 13.9% |
+| random forest | 15230 | 10873 | 0.9250 | 10.4% |
+| gradient boosting (обрана) | 12500 | 8422 | 0.9495 | 7.8% |
+
+## Статус
+Реалізовано: дані, валідація, версіонування, навчання, MLflow, вибір моделі, quality gate, model card.
+Заплановано: API (FastAPI) і Docker, CI/CD (GitHub Actions), моніторинг і drift, політика перенавчання.
