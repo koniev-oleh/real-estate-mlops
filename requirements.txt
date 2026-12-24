@@ -5,3 +5,6 @@ joblib
 pytest
 pyyaml
 mlflow
+fastapi
+uvicorn
+httpx

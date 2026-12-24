@@ -9,10 +9,12 @@
 configs/    data_schema.yaml (схема даних), training.yaml (параметри навчання, quality gate)
 data/       raw/ (згенеровані дані), processed/ (версії даних), README.md (опис датасету)
 src/        generate_data, data_validation, version_data, features, train, evaluate,
-            select_model, quality_gate, make_model_card
+            select_model, quality_gate, make_model_card, api, export_requirements
 tests/      тести валідації, навчання, quality gate
 reports/    метрики, experiments.csv, model_selection.md, model_card.md, quality_gate.json
 models/     latest_model.joblib (не зберігається в Git)
+examples/   приклади запитів до API
+Dockerfile  образ inference-сервісу
 ```
 
 ## Швидкий старт (Windows, PowerShell)
@@ -64,7 +66,32 @@ python -m src.make_model_card                    # reports/model_card.md
 Пороги gate (`configs/training.yaml`): R2 >= 0.93, MAPE <= 0.10, RMSE <= 15000 USD.
 Код виходу 1 означає, що модель не можна просувати далі.
 
-## 5. Тести
+## 5. API (FastAPI)
+```powershell
+uvicorn src.api:app --reload
+```
+Swagger: http://127.0.0.1:8000/docs. Ендпоінти: `GET /health`, `GET /model-info`, `POST /predict`.
+
+Приклад запиту (`examples/predict_request.json`) і відповіді:
+```powershell
+curl.exe -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d "@examples/predict_request.json"
+```
+```json
+{"predicted_price_usd":173687.0,"price_per_m2_usd":3158.0,"estimated_range_usd":[160173.0,187201.0],
+ "model_name":"RealEstatePriceRegressor","model_version":"6"}
+```
+Некоректні дані (невідоме місто, від'ємна площа, поверх більший за поверховість, район не з того міста)
+повертають код 422 з описом помилки; без завантаженої моделі `/predict` повертає 503.
+
+## 6. Docker
+```powershell
+python -m src.export_requirements     # requirements-api.txt з версіями середовища навчання
+docker build -t real-estate-api .
+docker run --rm -p 8000:8000 real-estate-api
+```
+Перед збіркою мають існувати `models/latest_model.joblib` та `reports/metrics.json` (крок 3).
+
+## 7. Тести
 ```powershell
 python -m pytest -v
 ```
@@ -77,5 +104,5 @@ python -m pytest -v
 | gradient boosting (обрана) | 12500 | 8422 | 0.9495 | 7.8% |
 
 ## Статус
-Реалізовано: дані, валідація, версіонування, навчання, MLflow, вибір моделі, quality gate, model card.
-Заплановано: API (FastAPI) і Docker, CI/CD (GitHub Actions), моніторинг і drift, політика перенавчання.
+Реалізовано: дані, валідація, версіонування, навчання, MLflow, вибір моделі, quality gate, model card, API, Dockerfile.
+Заплановано: CI/CD (GitHub Actions), моніторинг і drift, політика перенавчання.

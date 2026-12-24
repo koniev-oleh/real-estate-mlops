@@ -1,0 +1,12 @@
+{
+  "city": "Kyiv",
+  "district": "Podil",
+  "area_m2": 55,
+  "rooms": 2,
+  "floor": 5,
+  "total_floors": 9,
+  "year_built": 2005,
+  "distance_to_center_km": 3.5,
+  "condition": "euro",
+  "building_type": "brick"
+}
