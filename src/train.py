@@ -4,10 +4,12 @@
     python -m src.train --model-type ridge --run-name ridge_baseline
     python -m src.train --model-type random_forest --params n_estimators=300 max_depth=20 --run-name rf_deep
     python -m src.train --model-type ridge --baseline --no-mlflow     (лише локальний baseline)
+    python -m src.train --model-type gradient_boosting --no-mlflow --save-latest   (лише в CI)
 Доступні --model-type: ridge, random_forest, gradient_boosting.
 """
 import argparse
 import json
+import os
 import time
 from pathlib import Path
 
@@ -104,6 +106,14 @@ def log_to_mlflow(cfg: dict, pipe, model_type: str, params: dict, metrics: dict,
         return run.info.run_id
 
 
+def save_local(pipe, result: dict, model_path: str, metrics_path: str) -> None:
+    """Зберігає модель (joblib) і метрики (json) локально, без MLflow."""
+    Path(model_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(metrics_path).parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(pipe, model_path)
+    Path(metrics_path).write_text(json.dumps(result, indent=2), encoding="utf-8")
+
+
 def main() -> None:
     cfg = load_config()
     p = argparse.ArgumentParser()
@@ -114,6 +124,8 @@ def main() -> None:
     p.add_argument("--baseline", action="store_true",
                    help="зберегти локально baseline_model.joblib + baseline_metrics.json")
     p.add_argument("--no-mlflow", action="store_true", help="не логувати в MLflow")
+    p.add_argument("--save-latest", action="store_true",
+                   help="ТІЛЬКИ ДЛЯ CI: зберегти як models/latest_model.joblib + reports/metrics.json")
     a = p.parse_args()
 
     params = {**cfg["models"][a.model_type], **parse_params(a.params)}
@@ -129,12 +141,19 @@ def main() -> None:
         print(f"  {k}: {metrics[k]:.4f}")
 
     if a.baseline:
-        Path(cfg["paths"]["baseline_model"]).parent.mkdir(parents=True, exist_ok=True)
-        joblib.dump(pipe, cfg["paths"]["baseline_model"])
-        Path(cfg["paths"]["baseline_metrics"]).write_text(
-            json.dumps({"model_type": a.model_type, "data_version": cfg["data_version"],
-                        **metrics}, indent=2), encoding="utf-8")
+        save_local(pipe, {"model_type": a.model_type, "data_version": cfg["data_version"], **metrics},
+                   cfg["paths"]["baseline_model"], cfg["paths"]["baseline_metrics"])
         print(f"Baseline збережено: {cfg['paths']['baseline_model']}")
+
+    if a.save_latest:
+        if not os.getenv("CI"):
+            raise SystemExit("--save-latest дозволено лише в CI (змінна CI). Локально модель "
+                             "обирає `python -m src.select_model`, щоб не перезаписати champion.")
+        save_local(pipe, {"registered_model": cfg["mlflow"]["registered_model"],
+                          "model_version": "ci-smoke", "model_type": a.model_type,
+                          "run_name": run_name, "data_version": cfg["data_version"], **metrics},
+                   cfg["paths"]["model"], cfg["paths"]["metrics"])
+        print(f"CI-модель збережено: {cfg['paths']['model']}")
 
     if not a.no_mlflow:
         run_id = log_to_mlflow(cfg, pipe, a.model_type, params, metrics, run_name, train_seconds)

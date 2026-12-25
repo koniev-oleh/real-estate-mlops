@@ -1,0 +1,76 @@
+name: MLOps CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-train-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Syntax check
+        run: python -m compileall -q src tests
+
+      - name: Unit tests
+        run: python -m pytest -q
+
+      - name: Generate data
+        run: python src/generate_data.py --scenario baseline --out data/raw/apartments.csv
+
+      - name: Validate data
+        run: python src/data_validation.py --data data/raw/apartments.csv
+
+      - name: Version data
+        run: python src/version_data.py --src data/raw/apartments.csv --version v1
+
+      - name: Smoke training
+        run: python -m src.train --model-type gradient_boosting --no-mlflow --save-latest
+
+      - name: Model quality gate
+        run: python -m src.quality_gate
+
+      - name: Pin API dependencies
+        run: python -m src.export_requirements
+
+      - name: Build Docker image
+        run: docker build -t real-estate-api:ci .
+
+      - name: Smoke test container
+        run: |
+          docker run -d --name api -p 8000:8000 real-estate-api:ci
+          for i in $(seq 1 20); do
+            curl -sf http://127.0.0.1:8000/health && break
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:8000/health
+          curl -sf -X POST http://127.0.0.1:8000/predict \
+            -H "Content-Type: application/json" -d @examples/predict_request.json
+          docker stop api
+
+      - name: Container logs (on failure)
+        if: failure()
+        run: docker logs api || true
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-reports
+          path: |
+            reports/*.json
+            requirements-api.txt

@@ -1,5 +1,7 @@
 # Real Estate Price Estimation: MLOps-система оцінки вартості нерухомості
 
+![MLOps CI](https://github.com/koniev-oleh/real-estate-mlops/actions/workflows/mlops-ci.yml/badge.svg)
+
 Курсова робота з дисципліни «Проєктування інформаційних ресурсів» (варіант 11, тип задачі: регресія).
 Система прогнозує ціну квартири (USD) за її характеристиками й охоплює життєвий цикл моделі:
 дані, валідація, навчання, відстеження експериментів, вибір моделі, quality gate, model card.
@@ -15,6 +17,7 @@ reports/    метрики, experiments.csv, model_selection.md, model_card.md, 
 models/     latest_model.joblib (не зберігається в Git)
 examples/   приклади запитів до API
 Dockerfile  образ inference-сервісу
+.github/    workflow CI (mlops-ci.yml)
 ```
 
 ## Швидкий старт (Windows, PowerShell)
@@ -91,7 +94,14 @@ docker run --rm -p 8000:8000 real-estate-api
 ```
 Перед збіркою мають існувати `models/latest_model.joblib` та `reports/metrics.json` (крок 3).
 
-## 7. Тести
+## 7. CI/CD (GitHub Actions)
+Workflow `.github/workflows/mlops-ci.yml` запускається при push і pull request у `main` та вручну (вкладка Actions).
+Кроки: встановлення залежностей, перевірка синтаксису, `pytest`, генерація й валідація даних, версія даних,
+smoke-навчання, **quality gate** (R2 >= 0.93, MAPE <= 0.10, RMSE <= 15000), збірка Docker-образу,
+smoke-тест контейнера (`/health`, `/predict`), збереження звітів як artifacts.
+Опис і ідеї розвитку до CD: `reports/cicd_notes.md`.
+
+## 8. Тести
 ```powershell
 python -m pytest -v
 ```
@@ -104,5 +114,5 @@ python -m pytest -v
 | gradient boosting (обрана) | 12500 | 8422 | 0.9495 | 7.8% |
 
 ## Статус
-Реалізовано: дані, валідація, версіонування, навчання, MLflow, вибір моделі, quality gate, model card, API, Dockerfile.
-Заплановано: CI/CD (GitHub Actions), моніторинг і drift, політика перенавчання.
+Реалізовано: дані, валідація, версіонування, навчання, MLflow, вибір моделі, quality gate, model card, API, Dockerfile, CI/CD.
+Заплановано: моніторинг і drift, політика перенавчання.

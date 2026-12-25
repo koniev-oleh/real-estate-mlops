@@ -45,3 +45,16 @@ def test_parse_params_bad_format():
     from src.train import parse_params
     with pytest.raises(ValueError):
         parse_params(["oops"])
+
+
+def test_save_local_writes_model_and_metrics(tmp_path, cfg, df):
+    import json
+
+    import joblib
+
+    from src.train import save_local
+    pipe, metrics = train_model(cfg, "ridge", {"alpha": 1.0}, df=df)
+    mp, jp = tmp_path / "m" / "model.joblib", tmp_path / "r" / "metrics.json"
+    save_local(pipe, {"model_type": "ridge", **metrics}, str(mp), str(jp))
+    assert mp.exists() and joblib.load(mp) is not None
+    assert json.loads(jp.read_text(encoding="utf-8"))["model_type"] == "ridge"
