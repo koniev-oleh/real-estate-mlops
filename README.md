@@ -12,9 +12,10 @@ configs/    data_schema.yaml (схема даних), training.yaml (парам�
 data/       raw/ (згенеровані дані), processed/ (версії даних), README.md (опис датасету)
 src/        generate_data, data_validation, version_data, features, train, evaluate,
             select_model, quality_gate, make_model_card, api, export_requirements,
-            simulate_traffic, detect_drift, evaluate_new_data
-tests/      тести валідації, навчання, quality gate
-reports/    метрики, experiments.csv, model_selection.md, model_card.md, quality_gate.json
+            simulate_traffic, detect_drift, evaluate_new_data, smoke_test
+tests/      тести валідації, навчання, quality gate, API, drift
+reports/    метрики, experiments.csv, model_selection.md, model_card.md, drift-звіти,
+            retraining_policy.md, cicd_notes.md
 models/     latest_model.joblib (не зберігається в Git)
 examples/   приклади запитів до API
 Dockerfile  образ inference-сервісу
@@ -27,6 +28,14 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
+
+## Перевірка проєкту одним запуском (smoke test)
+```powershell
+python -m src.smoke_test
+```
+За ~15 секунд в ізольованій тимчасовій папці виконує весь цикл: генерація й валідація даних, версія даних,
+навчання, quality gate, inference через API з логуванням, drift-аналіз (на звичайному трафіку drift немає,
+на зміненому ринку виявляється). Ваші дані, моделі та журнали не змінюються. Результат: `SMOKE TEST ПРОЙДЕНО`.
 
 ## 1. Дані
 ```powershell
@@ -130,5 +139,17 @@ python -m pytest -v
 | random forest | 15230 | 10873 | 0.9250 | 10.4% |
 | gradient boosting (обрана) | 12500 | 8422 | 0.9495 | 7.8% |
 
-## Статус
-Реалізовано: дані, валідація, версіонування, навчання, MLflow, вибір моделі, quality gate, model card, API, Dockerfile, CI/CD, логування прогнозів, drift-аналіз, політика перенавчання.
+## Відповідність вимогам методички
+| Вимога | Де в проєкті |
+|---|---|
+| Git-репозиторій, README з командами запуску | цей репозиторій, `README.md` |
+| End-to-end smoke test | `python -m src.smoke_test` |
+| Датасет або інструкція | `src/generate_data.py`, `data/README.md` |
+| Валідація й версіонування даних | `configs/data_schema.yaml`, `src/data_validation.py`, `src/version_data.py` |
+| Training/evaluation pipeline | `src/train.py`, `src/evaluate.py`, `configs/training.yaml` |
+| Не менше 3 експериментів | 6 запусків у MLflow, `reports/experiments.csv`, `reports/model_selection.md` |
+| Model artifact і його використання | `models/latest_model.joblib`, `src/api.py` |
+| Model card, quality gate | `reports/model_card.md`, `src/quality_gate.py` |
+| API і Docker | `src/api.py`, `Dockerfile`, `examples/` |
+| CI/CD | `.github/workflows/mlops-ci.yml`, `reports/cicd_notes.md` |
+| Моніторинг, drift, retraining policy | `src/detect_drift.py`, `src/evaluate_new_data.py`, `reports/retraining_policy.md` |

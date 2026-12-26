@@ -49,6 +49,9 @@ jobs:
           python -m src.simulate_traffic --scenario normal --n 200 --out logs/predictions_normal.jsonl
           python -m src.detect_drift --log logs/predictions_normal.jsonl --out-prefix reports/drift_report_normal --fail-on-drift
 
+      - name: End-to-end smoke test
+        run: python -m src.smoke_test
+
       - name: Pin API dependencies
         run: python -m src.export_requirements
 

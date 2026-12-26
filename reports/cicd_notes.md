@@ -11,6 +11,7 @@
 | Smoke training | пайплайн навчання працює від початку до кінця |
 | Model quality gate | R2 >= 0.93, MAPE <= 0.10, RMSE <= 15000; інакше pipeline падає |
 | Monitoring check | імітація запитів до API, журнал прогнозів, drift-аналіз (на звичайному трафіку drift не очікується) |
+| End-to-end smoke test | `python -m src.smoke_test`: весь цикл проєкту в ізольованій папці |
 | Pin API dependencies | версії бібліотек у Docker-образі = версії, у яких навчалась модель |
 | Build Docker image | образ inference-сервісу збирається |
 | Smoke test container | контейнер стартує, `/health` і `/predict` відповідають |

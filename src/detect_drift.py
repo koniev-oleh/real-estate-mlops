@@ -87,7 +87,7 @@ def write_reports(result: dict, log_path: str, prefix: str) -> None:
                          f"{f['mean_rel_change'] * 100:.1f}% | {f['psi']:.3f} | {'ТАК' if f['drift'] else 'ні'} |")
         else:
             lines.append(f"| {f['feature']} | категоріальна | - | - | - | {f['psi']:.3f} | {'ТАК' if f['drift'] else 'ні'} |")
-    lines += ["", f"**Ознаки з drift:** {', '.join(result['drifted_features']) or 'немає'}",
+    lines += ["", f"**Ознаки з drift:** {', '.join(result['drifted_features']) or 'немає'}", "",
               f"**Перенавчання рекомендовано:** {'так' if result['retraining_recommended'] else 'ні'}"]
     Path(prefix + ".md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
