@@ -44,6 +44,11 @@ jobs:
       - name: Model quality gate
         run: python -m src.quality_gate
 
+      - name: Monitoring check (traffic simulation and drift)
+        run: |
+          python -m src.simulate_traffic --scenario normal --n 200 --out logs/predictions_normal.jsonl
+          python -m src.detect_drift --log logs/predictions_normal.jsonl --out-prefix reports/drift_report_normal --fail-on-drift
+
       - name: Pin API dependencies
         run: python -m src.export_requirements
 

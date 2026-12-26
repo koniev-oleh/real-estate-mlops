@@ -11,7 +11,8 @@
 configs/    data_schema.yaml (схема даних), training.yaml (параметри навчання, quality gate)
 data/       raw/ (згенеровані дані), processed/ (версії даних), README.md (опис датасету)
 src/        generate_data, data_validation, version_data, features, train, evaluate,
-            select_model, quality_gate, make_model_card, api, export_requirements
+            select_model, quality_gate, make_model_card, api, export_requirements,
+            simulate_traffic, detect_drift, evaluate_new_data
 tests/      тести валідації, навчання, quality gate
 reports/    метрики, experiments.csv, model_selection.md, model_card.md, quality_gate.json
 models/     latest_model.joblib (не зберігається в Git)
@@ -101,7 +102,23 @@ smoke-навчання, **quality gate** (R2 >= 0.93, MAPE <= 0.10, RMSE <= 1500
 smoke-тест контейнера (`/health`, `/predict`), збереження звітів як artifacts.
 Опис і ідеї розвитку до CD: `reports/cicd_notes.md`.
 
-## 8. Тести
+## 8. Моніторинг, drift і перенавчання
+API дописує кожен прогноз (вхідні ознаки, прогноз, версія моделі, час) у `logs/predictions.jsonl`
+(змінна `PREDICTION_LOG`). Персональних даних журнал не містить.
+```powershell
+python -m src.simulate_traffic --scenario normal --n 200 --out logs/predictions_normal.jsonl
+python -m src.simulate_traffic --scenario drift --n 300 --out logs/predictions_drift.jsonl
+python -m src.detect_drift --log logs/predictions_normal.jsonl --out-prefix reports/drift_report_normal
+python -m src.detect_drift --log logs/predictions_drift.jsonl
+python src/generate_data.py --scenario drift --n 300 --seed 7 --out data/raw/apartments_drift.csv
+python -m src.evaluate_new_data --data data/raw/apartments_drift.csv
+```
+- `detect_drift`: порівнює журнал із навчальними даними (зміна середнього та PSI), пише `reports/drift_report.md/json`.
+  Пороги: `configs/training.yaml`, секція `monitoring`.
+- `evaluate_new_data`: якість моделі на нових даних із відомими цінами; якщо quality gate не пройдено, потрібне перенавчання.
+- Правила перенавчання та відкату: `reports/retraining_policy.md`.
+
+## 9. Тести
 ```powershell
 python -m pytest -v
 ```
@@ -114,5 +131,4 @@ python -m pytest -v
 | gradient boosting (обрана) | 12500 | 8422 | 0.9495 | 7.8% |
 
 ## Статус
-Реалізовано: дані, валідація, версіонування, навчання, MLflow, вибір моделі, quality gate, model card, API, Dockerfile, CI/CD.
-Заплановано: моніторинг і drift, політика перенавчання.
+Реалізовано: дані, валідація, версіонування, навчання, MLflow, вибір моделі, quality gate, model card, API, Dockerfile, CI/CD, логування прогнозів, drift-аналіз, політика перенавчання.

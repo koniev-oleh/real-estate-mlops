@@ -1,0 +1,87 @@
+{
+  "n_reference": 3000,
+  "n_current": 200,
+  "features": [
+    {
+      "feature": "area_m2",
+      "type": "numeric",
+      "ref_mean": 58.48380000000001,
+      "cur_mean": 57.54,
+      "mean_rel_change": 0.016137802263191003,
+      "psi": 0.020650830942315422,
+      "drift": false
+    },
+    {
+      "feature": "rooms",
+      "type": "numeric",
+      "ref_mean": 2.359,
+      "cur_mean": 2.31,
+      "mean_rel_change": 0.0207715133531157,
+      "psi": 0.004835589038694928,
+      "drift": false
+    },
+    {
+      "feature": "floor",
+      "type": "numeric",
+      "ref_mean": 8.000666666666667,
+      "cur_mean": 7.805,
+      "mean_rel_change": 0.024456295308724407,
+      "psi": 0.03899176261356036,
+      "drift": false
+    },
+    {
+      "feature": "total_floors",
+      "type": "numeric",
+      "ref_mean": 15.104666666666667,
+      "cur_mean": 14.765,
+      "mean_rel_change": 0.022487531447234813,
+      "psi": 0.03692819706897856,
+      "drift": false
+    },
+    {
+      "feature": "year_built",
+      "type": "numeric",
+      "ref_mean": 1993.038,
+      "cur_mean": 1995.06,
+      "mean_rel_change": 0.0010145315844454217,
+      "psi": 0.0662665770687258,
+      "drift": false
+    },
+    {
+      "feature": "distance_to_center_km",
+      "type": "numeric",
+      "ref_mean": 4.486163333333333,
+      "cur_mean": 4.16395,
+      "mean_rel_change": 0.07182380787146249,
+      "psi": 0.09436386182150917,
+      "drift": false
+    },
+    {
+      "feature": "city",
+      "type": "categorical",
+      "psi": 0.0037377004139230808,
+      "drift": false
+    },
+    {
+      "feature": "district",
+      "type": "categorical",
+      "psi": 0.01035975193868012,
+      "drift": false
+    },
+    {
+      "feature": "condition",
+      "type": "categorical",
+      "psi": 0.012440158331507464,
+      "drift": false
+    },
+    {
+      "feature": "building_type",
+      "type": "categorical",
+      "psi": 0.0066075887447655515,
+      "drift": false
+    }
+  ],
+  "drifted_features": [],
+  "retraining_recommended": false,
+  "prediction_mean": 111778.845
+}

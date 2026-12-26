@@ -7,10 +7,12 @@
 Змінні середовища (необов'язково):
     MODEL_PATH   шлях до моделі   (за замовчуванням models/latest_model.joblib)
     METRICS_PATH шлях до метрик   (за замовчуванням reports/metrics.json)
+    PREDICTION_LOG журнал прогнозів (за замовчуванням logs/predictions.jsonl)
 """
 import json
 import os
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
@@ -71,6 +73,17 @@ def _load_state() -> dict:
     return state
 
 
+def _log_prediction(record: dict) -> None:
+    """Дописує прогноз у JSONL-журнал для моніторингу. Помилка запису не ламає API."""
+    path = Path(os.getenv("PREDICTION_LOG", "logs/predictions.jsonl"))
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.ctx = _load_state()
@@ -105,6 +118,12 @@ def predict(req: ApartmentRequest):
     price = max(price, 0.0)
     mape = float(ctx["metrics"].get("mape", 0.1))
     m = ctx["metrics"]
+    _log_prediction({
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "model_version": str(m.get("model_version", "unknown")),
+        "input": req.model_dump(),
+        "predicted_price_usd": round(price, 0),
+    })
     return PredictionResponse(
         predicted_price_usd=round(price, 0),
         price_per_m2_usd=round(price / req.area_m2, 0),

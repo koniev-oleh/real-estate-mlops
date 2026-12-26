@@ -1,0 +1,32 @@
+{
+  "data": "data/raw/apartments_drift.csv",
+  "n": 300,
+  "metrics": {
+    "rmse": 22083.860744570175,
+    "mae": 17978.68331834864,
+    "r2": 0.7451195338345885,
+    "mape": 0.1808152019812751
+  },
+  "bias": -0.1769676063060861,
+  "gate_passed": false,
+  "checks": [
+    {
+      "metric": "r2",
+      "value": 0.7451195338345885,
+      "rule": ">= 0.93",
+      "ok": false
+    },
+    {
+      "metric": "mape",
+      "value": 0.1808152019812751,
+      "rule": "<= 0.1",
+      "ok": false
+    },
+    {
+      "metric": "rmse",
+      "value": 22083.860744570175,
+      "rule": "<= 15000",
+      "ok": false
+    }
+  ]
+}

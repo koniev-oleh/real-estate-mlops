@@ -29,7 +29,9 @@ def client(tmp_path_factory):
     mp = pytest.MonkeyPatch()
     mp.setenv("MODEL_PATH", str(tmp / "model.joblib"))
     mp.setenv("METRICS_PATH", str(tmp / "metrics.json"))
+    mp.setenv("PREDICTION_LOG", str(tmp / "predictions.jsonl"))
     with TestClient(app) as c:
+        c.log_path = tmp / "predictions.jsonl"
         yield c
     mp.undo()
 
@@ -77,9 +79,23 @@ def test_missing_field_returns_422(client):
     assert client.post("/predict", json=body).status_code == 422
 
 
-def test_no_model_returns_503(monkeypatch, tmp_path):
+def test_no_model_returns_503(client, monkeypatch, tmp_path):
+    saved = app.state.ctx          # стан застосунку глобальний: відновлюємо після тесту
     monkeypatch.setenv("MODEL_PATH", str(tmp_path / "missing.joblib"))
     monkeypatch.setenv("METRICS_PATH", str(tmp_path / "missing.json"))
-    with TestClient(app) as c:
-        assert c.get("/health").json()["model_loaded"] is False
-        assert c.post("/predict", json=VALID).status_code == 503
+    try:
+        with TestClient(app) as c:
+            assert c.get("/health").json()["model_loaded"] is False
+            assert c.post("/predict", json=VALID).status_code == 503
+    finally:
+        app.state.ctx = saved
+
+
+def test_prediction_is_logged(client):
+    before = len(client.log_path.read_text(encoding="utf-8").splitlines()) if client.log_path.exists() else 0
+    assert client.post("/predict", json=VALID).status_code == 200
+    lines = client.log_path.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == before + 1
+    rec = json.loads(lines[-1])
+    assert rec["input"]["city"] == "Kyiv" and rec["predicted_price_usd"] > 0
+    assert "timestamp" in rec and "model_version" in rec

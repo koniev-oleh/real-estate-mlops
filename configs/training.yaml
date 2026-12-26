@@ -32,6 +32,15 @@ quality_gate:
   mape_max: 0.10      # середня відносна похибка не більше 10%
   rmse_max: 15000     # типова похибка не більше 15 000 USD
 
+# Моніторинг: пороги drift і тригери перенавчання
+monitoring:
+  reference_data: data/processed/apartments_v1.csv
+  prediction_log: logs/predictions.jsonl
+  min_samples: 100             # менше записів - висновок про drift не робимо
+  mean_rel_change_max: 0.2     # відносна зміна середнього числової ознаки
+  psi_max: 0.2                 # PSI > 0.2 - суттєвий зсув розподілу
+  min_drifted_features: 2      # скільки ознак з drift вважається тригером перенавчання
+
 paths:
   model: models/latest_model.joblib
   baseline_model: models/baseline_model.joblib

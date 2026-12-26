@@ -1,0 +1,32 @@
+{
+  "data": "data/raw/apartments_new.csv",
+  "n": 300,
+  "metrics": {
+    "rmse": 11203.964068307532,
+    "mae": 8381.697727147463,
+    "r2": 0.9593373353688514,
+    "mape": 0.0807359920605037
+  },
+  "bias": 0.010827540793993284,
+  "gate_passed": true,
+  "checks": [
+    {
+      "metric": "r2",
+      "value": 0.9593373353688514,
+      "rule": ">= 0.93",
+      "ok": true
+    },
+    {
+      "metric": "mape",
+      "value": 0.0807359920605037,
+      "rule": "<= 0.1",
+      "ok": true
+    },
+    {
+      "metric": "rmse",
+      "value": 11203.964068307532,
+      "rule": "<= 15000",
+      "ok": true
+    }
+  ]
+}
